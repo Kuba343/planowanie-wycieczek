@@ -1,5 +1,6 @@
 import { RequestHandler } from 'express';
 import jwt from 'jsonwebtoken';
+import { jwtSecret } from '../config/env';
 
 declare global {
   namespace Express {
@@ -22,8 +23,11 @@ export const authenticate: RequestHandler = (req, res, next) => {
   const token = authHeader.split(' ')[1];
 
   try {
-    const secret = process.env.JWT_SECRET || 'super-secret-key';
-    const decoded = jwt.verify(token, secret) as { userId: number };
+    const decoded = jwt.verify(token, jwtSecret, { algorithms: ['HS256'] });
+    if (typeof decoded === 'string' || typeof decoded.userId !== 'number') {
+      res.status(401).json({ message: 'Nieprawidłowy token' });
+      return;
+    }
     req.user = { userId: decoded.userId };
     next();
   } catch {

@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { registerSchema, loginSchema } from '../schemas/auth.schema';
 import { registerUser, loginUser } from '../services/auth.service';
-import { AuthRequest } from '../middlewares/auth.middleware';
 import prisma from '../config/db';
 
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -34,10 +33,16 @@ export const login = async (req: Request, res: Response): Promise<void> => {
   }
 };
 
-export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getMe = async (req: Request, res: Response): Promise<void> => {
+  const userId = req.user?.userId;
+  if (userId === undefined) {
+    res.status(401).json({ message: 'Brak tokena autoryzacyjnego' });
+    return;
+  }
+
   try {
     const user = await prisma.user.findUnique({
-      where: { id: req.user?.userId },
+      where: { id: userId },
       select: { id: true, username: true, email: true, createdAt: true },
     });
 

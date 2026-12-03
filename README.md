@@ -105,3 +105,21 @@ Nr	Funkcjonalność	Rezultat dla użytkownika
 9	Sortowanie i filtrowanie	Sortowanie daty w obu kierunkach oraz wyszukiwanie wycieczek.
 10	Podsumowanie kosztów	Koszt na osobę, wymagana zaliczka i suma odnotowanych wpłat.
 
+## Uruchomienie lokalne
+
+Z katalogu głównego uruchom bazę poleceniem `docker compose up -d db`. Skopiuj `backend/.env.example` do `backend/.env` i uzupełnij `JWT_SECRET` własnym kluczem. Losowy klucz wygenerujesz poleceniem `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Jeśli port 5433 jest zajęty, ustaw `POSTGRES_PORT` przed uruchomieniem Compose i wpisz ten sam port w `DATABASE_URL`.
+
+W katalogu `backend` wykonaj kolejno:
+
+```sh
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npx tsx prisma/seed.ts
+npm run dev
+```
+
+Jeśli Prisma CLI zgłosi niepoprawny protokół mimo poprawnego wpisu w `backend/.env`, usuń odziedziczoną zmienną w bieżącym terminalu PowerShell poleceniem `Remove-Item Env:DATABASE_URL -ErrorAction SilentlyContinue` i ponów polecenie Prisma.
+
+W drugim terminalu, w katalogu `frontend`, uruchom `npm ci`, a potem `npm start`. Otwórz `http://localhost:4200`, załóż konto i przejdź do **Szablonów** lub **Znajomych**. Do sprawdzenia zaproszeń użyj drugiego konta w osobnej sesji przeglądarki.
+

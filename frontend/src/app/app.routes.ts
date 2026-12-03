@@ -23,6 +23,19 @@ export const routes: Routes = [
     canActivate: [authGuard],
     component: PlaceholderTripsComponent,
   },
+  {
+    path: 'templates',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/templates/templates-list/templates-list.component').then(
+        (m) => m.TemplatesListComponent,
+      ),
+  },
+  {
+    path: 'friends',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/friends/friends.component').then((m) => m.FriendsComponent),
+  },
   { path: '', redirectTo: 'trips', pathMatch: 'full' },
   { path: '**', redirectTo: 'trips' },
 ];

@@ -1,8 +1,7 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import prisma from '../config/db';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
+import { jwtSecret } from '../config/env';
 
 export const registerUser = async (username: string, email: string, password: string) => {
   const existingUser = await prisma.user.findFirst({
@@ -34,7 +33,7 @@ export const registerUser = async (username: string, email: string, password: st
     },
   });
 
-  const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, {
+  const token = jwt.sign({ userId: user.id, username: user.username }, jwtSecret, {
     expiresIn: '7d',
   });
 
@@ -55,7 +54,7 @@ export const loginUser = async (email: string, password: string) => {
     throw new Error('Nieprawidłowy e-mail lub hasło');
   }
 
-  const token = jwt.sign({ userId: user.id, username: user.username }, JWT_SECRET, {
+  const token = jwt.sign({ userId: user.id, username: user.username }, jwtSecret, {
     expiresIn: '7d',
   });
 

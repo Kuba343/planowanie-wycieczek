@@ -8,4 +8,4 @@ services:
       POSTGRES_PASSWORD: adminpassword
       POSTGRES_DB: wycieczki
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
