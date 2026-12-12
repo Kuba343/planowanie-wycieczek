@@ -1,0 +1,65 @@
+<main>
+  <header class="page-header">
+    <div>
+      <h1>Znajomi</h1>
+      <p class="subtitle">Zarządzaj swoją ekipą podróżniczą i zaproszeniami.</p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert error" role="alert">
+      <span>{{ error() }}</span>
+      <button type="button" (click)="loadOverview()">Odśwież</button>
+    </div>
+  }
+
+  <div class="top-grid">
+    <app-friend-search
+      [unavailable]="unavailableIds()"
+      [busy]="busy()"
+      (invite)="sendInvite($event)"
+    />
+
+    <app-friend-requests
+      [incoming]="incomingRequests()"
+      [outgoing]="outgoingRequests()"
+      [busy]="busy()"
+      (respond)="respondToRequest($event)"
+    />
+  </div>
+
+  <section class="panel friends-section">
+    <div class="section-header">
+      <h2>Lista znajomych ({{ friends().length }})</h2>
+    </div>
+
+    @if (loading()) {
+      <p class="state-msg" role="status">Ładowanie listy znajomych…</p>
+    } @else {
+      <ul class="friends-grid">
+        @for (friend of friends(); track friend.id) {
+          <li>
+            <div class="user-info">
+              <div class="avatar">{{ friend.username.charAt(0).toUpperCase() }}</div>
+              <div class="details">
+                <strong>{{ friend.username }}</strong>
+                <span>{{ friend.email }}</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn-remove"
+              [disabled]="busy()"
+              (click)="removeFriend(friend.id)"
+            >
+              Usuń ze znajomych
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">Brak znajomych na liście. Skorzystaj z wyszukiwarki powyżej, aby kogoś dodać.</li>
+        }
+      </ul>
+    }
+  </section>
+</main>

@@ -1,0 +1,39 @@
+<section class="panel">
+  <h2>Wyszukaj użytkowników</h2>
+  <form (submit)="$event.preventDefault(); search(query.value)">
+    <label class="sr-only" for="friend-query">Nazwa użytkownika lub e-mail</label>
+    <input
+      id="friend-query"
+      type="search"
+      placeholder="Wpisz nazwę użytkownika lub e-mail..."
+      #query
+    />
+    <button type="submit" class="btn-primary">Szukaj</button>
+  </form>
+
+  @if (loading()) {
+    <p class="status" role="status">Wyszukiwanie…</p>
+  } @else if (error()) {
+    <p class="status error" role="alert">Nie udało się wyszukać użytkowników.</p>
+  } @else if (results(); as users) {
+    <ul class="user-list">
+      @for (user of users; track user.id) {
+        <li>
+          <div class="user-info">
+            <strong>{{ user.username }}</strong>
+            <span>{{ user.email }}</span>
+          </div>
+          @if (unavailable.has(user.id)) {
+            <span class="pill">W znajomych / zaproszony</span>
+          } @else {
+            <button type="button" class="btn-invite" [disabled]="busy" (click)="invite.emit(user.id)">
+              + Zaproś
+            </button>
+          }
+        </li>
+      } @empty {
+        <li class="empty">Nie znaleziono użytkowników pasujących do zapytania.</li>
+      }
+    </ul>
+  }
+</section>

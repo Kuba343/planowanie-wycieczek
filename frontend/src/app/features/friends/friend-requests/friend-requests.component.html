@@ -1,0 +1,52 @@
+<section class="panel">
+  <div class="group">
+    <h2>Otrzymane zaproszenia ({{ incoming.length }})</h2>
+    <ul>
+      @for (request of incoming; track request.id) {
+        <li>
+          <div class="user-info">
+            <strong>{{ request.sender.username }}</strong>
+            <span>{{ request.sender.email }}</span>
+          </div>
+          <div class="actions">
+            <button
+              type="button"
+              class="btn-accept"
+              [disabled]="busy"
+              (click)="respond.emit({ id: request.id, action: 'ACCEPT' })"
+            >
+              Akceptuj
+            </button>
+            <button
+              type="button"
+              class="btn-reject"
+              [disabled]="busy"
+              (click)="respond.emit({ id: request.id, action: 'REJECT' })"
+            >
+              Odrzuć
+            </button>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">Brak otrzymanych zaproszeń.</li>
+      }
+    </ul>
+  </div>
+
+  <div class="group divider">
+    <h2>Wysłane zaproszenia ({{ outgoing.length }})</h2>
+    <ul>
+      @for (request of outgoing; track request.id) {
+        <li>
+          <div class="user-info">
+            <strong>{{ request.receiver.username }}</strong>
+            <span>{{ request.receiver.email }}</span>
+          </div>
+          <span class="pending-badge">Oczekuje</span>
+        </li>
+      } @empty {
+        <li class="empty">Brak oczekujących wysłanych zaproszeń.</li>
+      }
+    </ul>
+  </div>
+</section>

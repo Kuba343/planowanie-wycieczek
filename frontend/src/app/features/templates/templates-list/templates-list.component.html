@@ -1,0 +1,35 @@
+<main>
+  <header class="page-header">
+    <div>
+      <h1>Szablony wycieczek</h1>
+      <p class="subtitle">Gotowe inspiracje i plany podróży do wykorzystania.</p>
+    </div>
+
+    <div class="filter-box">
+      <label for="category">Kategoria</label>
+      <select id="category" #category (change)="selectCategory(category.value)">
+        <option value="">Wszystkie kategorie</option>
+        @for (item of categories(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <div class="state-box" role="status">Pobieranie szablonów…</div>
+  } @else if (error()) {
+    <div class="state-box error" role="alert">
+      <p>Nie udało się pobrać szablonów.</p>
+      <button type="button" (click)="selectCategory(category.value)">Spróbuj ponownie</button>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (template of templates(); track template.id) {
+        <app-trip-card [trip]="template" />
+      } @empty {
+        <div class="state-box">Brak szablonów w wybranej kategorii.</div>
+      }
+    </div>
+  }
+</main>
