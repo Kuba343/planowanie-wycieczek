@@ -1,6 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, of, switchMap } from 'rxjs';
+import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { FriendUser, FriendsService } from '../../../core/services/friends.service';
 
 @Component({
@@ -9,37 +7,51 @@ import { FriendUser, FriendsService } from '../../../core/services/friends.servi
   styleUrl: './friend-search.component.scss',
 })
 export class FriendSearchComponent {
-  @Input({ required: true }) unavailable!: ReadonlySet<number>;
-  @Input() busy = false;
-  @Output() readonly invite = new EventEmitter<number>();
+  readonly unavailable = input.required<ReadonlySet<number>>();
+  readonly busy = input(false);
+  readonly invite = output<number>();
 
   protected readonly results = signal<FriendUser[] | undefined>(undefined);
   protected readonly loading = signal(false);
   protected readonly error = signal(false);
 
   private readonly service = inject(FriendsService);
-  private readonly queries = new Subject<string>();
+  private readonly query = signal('');
+  private readonly searchTrigger = signal(0);
 
   constructor() {
-    this.queries
-      .pipe(
-        switchMap((query) => {
-          this.loading.set(Boolean(query));
-          this.error.set(false);
-          return query
-            ? this.service.searchUsers(query).pipe(catchError(() => of(null)))
-            : of(undefined);
-        }),
-        takeUntilDestroyed(),
-      )
-      .subscribe((results) => {
-        this.error.set(results === null);
-        this.results.set(results ?? undefined);
+    effect((onCleanup) => {
+      const q = this.query();
+      this.searchTrigger();
+
+      if (!q) {
+        this.results.set(undefined);
         this.loading.set(false);
+        this.error.set(false);
+        return;
+      }
+
+      this.loading.set(true);
+      this.error.set(false);
+
+      const sub = this.service.searchUsers(q).subscribe({
+        next: (users) => {
+          this.results.set(users);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set(true);
+          this.results.set(undefined);
+          this.loading.set(false);
+        },
       });
+
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
-  protected search(query: string) {
-    this.queries.next(query.trim());
+  protected search(rawQuery: string) {
+    this.query.set(rawQuery.trim());
+    this.searchTrigger.update((n) => n + 1);
   }
 }

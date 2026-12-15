@@ -1,6 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, of, startWith, switchMap } from 'rxjs';
+import { Component, effect, inject, signal } from '@angular/core';
 import { TemplatesService, TripCategory, TripTemplate } from '../../../core/services/templates.service';
 import { TripCardComponent } from '../../../shared/components/trip-card/trip-card.component';
 
@@ -15,32 +13,33 @@ export class TemplatesListComponent {
   protected readonly templates = signal<TripTemplate[]>([]);
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
+  protected readonly selectedCategoryId = signal<number | undefined>(undefined);
 
   private readonly service = inject(TemplatesService);
-  private readonly categoryChanges = new Subject<number | undefined>();
 
   constructor() {
-    this.categoryChanges
-      .pipe(
-        startWith(undefined),
-        switchMap((categoryId) => {
-          this.loading.set(true);
-          this.error.set(false);
-          return this.service.getTemplates(categoryId).pipe(catchError(() => of(null)));
-        }),
-        takeUntilDestroyed(),
-      )
-      .subscribe((response) => {
-        if (response) {
+    effect((onCleanup) => {
+      const categoryId = this.selectedCategoryId();
+      this.loading.set(true);
+      this.error.set(false);
+
+      const sub = this.service.getTemplates(categoryId).subscribe({
+        next: (response) => {
           this.categories.set(response.categories);
           this.templates.set(response.templates);
-        }
-        this.error.set(response === null);
-        this.loading.set(false);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set(true);
+          this.loading.set(false);
+        },
       });
+
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
   protected selectCategory(value: string) {
-    this.categoryChanges.next(value ? Number(value) : undefined);
+    this.selectedCategoryId.set(value ? Number(value) : undefined);
   }
 }

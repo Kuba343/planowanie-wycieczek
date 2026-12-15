@@ -1,8 +1,8 @@
 <section class="panel">
   <div class="group">
-    <h2>Otrzymane zaproszenia ({{ incoming.length }})</h2>
+    <h2>Otrzymane zaproszenia ({{ incoming().length }})</h2>
     <ul>
-      @for (request of incoming; track request.id) {
+      @for (request of incoming(); track request.id) {
         <li>
           <div class="user-info">
             <strong>{{ request.sender.username }}</strong>
@@ -12,7 +12,7 @@
             <button
               type="button"
               class="btn-accept"
-              [disabled]="busy"
+              [disabled]="busy()"
               (click)="respond.emit({ id: request.id, action: 'ACCEPT' })"
             >
               Akceptuj
@@ -20,7 +20,7 @@
             <button
               type="button"
               class="btn-reject"
-              [disabled]="busy"
+              [disabled]="busy()"
               (click)="respond.emit({ id: request.id, action: 'REJECT' })"
             >
               Odrzuć
@@ -34,9 +34,9 @@
   </div>
 
   <div class="group divider">
-    <h2>Wysłane zaproszenia ({{ outgoing.length }})</h2>
+    <h2>Wysłane zaproszenia ({{ outgoing().length }})</h2>
     <ul>
-      @for (request of outgoing; track request.id) {
+      @for (request of outgoing(); track request.id) {
         <li>
           <div class="user-info">
             <strong>{{ request.receiver.username }}</strong>

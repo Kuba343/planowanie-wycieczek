@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import type { FriendRequest, FriendRequestAction } from '../../../core/services/friends.service';
 
 @Component({
@@ -7,8 +7,8 @@ import type { FriendRequest, FriendRequestAction } from '../../../core/services/
   styleUrl: './friend-requests.component.scss',
 })
 export class FriendRequestsComponent {
-  @Input({ required: true }) incoming!: FriendRequest[];
-  @Input({ required: true }) outgoing!: FriendRequest[];
-  @Input() busy = false;
-  @Output() readonly respond = new EventEmitter<{ id: number; action: FriendRequestAction }>();
+  readonly incoming = input.required<FriendRequest[]>();
+  readonly outgoing = input.required<FriendRequest[]>();
+  readonly busy = input(false);
+  readonly respond = output<{ id: number; action: FriendRequestAction }>();
 }

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 export interface TripCardDay {
   id: number;
@@ -28,5 +28,5 @@ export interface TripCardData {
   styleUrl: './trip-card.component.scss',
 })
 export class TripCardComponent {
-  @Input({ required: true }) trip!: TripCardData;
+  readonly trip = input.required<TripCardData>();
 }

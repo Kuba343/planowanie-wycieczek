@@ -23,10 +23,10 @@
             <strong>{{ user.username }}</strong>
             <span>{{ user.email }}</span>
           </div>
-          @if (unavailable.has(user.id)) {
+          @if (unavailable().has(user.id)) {
             <span class="pill">W znajomych / zaproszony</span>
           } @else {
-            <button type="button" class="btn-invite" [disabled]="busy" (click)="invite.emit(user.id)">
+            <button type="button" class="btn-invite" [disabled]="busy()" (click)="invite.emit(user.id)">
               + Zaproś
             </button>
           }
