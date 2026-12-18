@@ -5,6 +5,7 @@ import templatesRoutes from './routes/templates.routes';
 import friendsRoutes from './routes/friends.routes';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerDocument } from './config/swagger';
+import tripsRoutes from './routes/trips.routes';
 
 const app = express();
 app.use(cors());
@@ -18,5 +19,6 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/templates', templatesRoutes);
 app.use('/api/friends', friendsRoutes);
+app.use('/api/trips', tripsRoutes);
 
 export default app;
